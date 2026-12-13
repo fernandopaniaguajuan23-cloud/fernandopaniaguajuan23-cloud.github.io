@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Test de 75 preguntas sobre desarrollo de videojuegos con Pygame.">
+  <title>PYGAME ARCADE — Test de conocimientos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <main class="cabinet">
+    <header class="masthead">
+      <p class="eyebrow">INSERT COIN TO LEARN</p>
+      <h1>PYGAME <span>ARCADE</span></h1>
+      <p class="subtitle">THE 8-BIT KNOWLEDGE CHALLENGE</p>
+    </header>
+
+    <section id="start-screen" class="panel">
+      <div class="pixel-icon" aria-hidden="true">★</div>
+      <h2>ELIGE TU NIVEL</h2>
+      <p class="intro">25 preguntas por partida. Una respuesta correcta suma puntos. ¡Consigue la máxima puntuación!</p>
+      <div class="level-grid" role="group" aria-label="Selecciona la dificultad">
+        <button class="level-card easy" data-level="easy">
+          <span class="level-tag">01 / NOVATO</span><strong>FÁCIL</strong><small>Conceptos básicos</small>
+        </button>
+        <button class="level-card medium" data-level="medium">
+          <span class="level-tag">02 / PLAYER</span><strong>INTERMEDIO</strong><small>Eventos, sprites y lógica</small>
+        </button>
+        <button class="level-card hard" data-level="hard">
+          <span class="level-tag">03 / MASTER</span><strong>AVANZADO</strong><small>Rendimiento y arquitectura</small>
+        </button>
+      </div>
+      <p class="microcopy">25 PREGUNTAS · 4 OPCIONES · 1 RESPUESTA CORRECTA</p>
+    </section>
+
+    <section id="quiz-screen" class="panel hidden" aria-live="polite">
+      <div class="quiz-top">
+        <span id="level-label" class="pill">NIVEL</span>
+        <span id="question-count">PREGUNTA 1 / 25</span>
+      </div>
+      <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+      <h2 id="question-text">Pregunta</h2>
+      <div id="answers" class="answers"></div>
+      <div id="feedback" class="feedback" role="status"></div>
+      <div class="quiz-controls">
+        <span id="score-live">PUNTOS: 0</span>
+        <button id="next-btn" class="action-btn" disabled>SIGUIENTE ▶</button>
+      </div>
+    </section>
+
+    <section id="result-screen" class="panel hidden" aria-live="polite">
+      <p class="eyebrow">GAME OVER</p>
+      <h2 id="result-title">RESULTADO</h2>
+      <div class="score-display"><strong id="final-score">0</strong><span>/ 25</span></div>
+      <p id="result-message" class="intro"></p>
+      <div class="stats-grid">
+        <div class="stat"><strong id="correct-stat">0</strong><span>ACIERTOS</span></div>
+        <div class="stat"><strong id="wrong-stat">0</strong><span>ERRORES</span></div>
+        <div class="stat"><strong id="percent-stat">0%</strong><span>PRECISIÓN</span></div>
+        <div class="stat"><strong id="time-stat">0:00</strong><span>TIEMPO</span></div>
+      </div>
+      <div class="result-actions">
+        <button id="retry-btn" class="action-btn">REPETIR NIVEL</button>
+        <button id="home-btn" class="secondary-btn">CAMBIAR NIVEL</button>
+      </div>
+      <p class="microcopy">PRACTICA, MEJORA Y VUELVE A JUGAR.</p>
+    </section>
+
+    <footer><span>© PYGAME ARCADE</span><span>PRESS START · 198X</span></footer>
+  </main>
+  <script>
+  const questionBank = {
+    easy: [
+      {q:"¿Qué es Pygame?",a:["Un motor 3D comercial","Un conjunto de módulos Python para crear juegos multimedia","Un lenguaje de programación","Un editor de imágenes"],c:1,e:"Pygame es una colección de módulos Python basada en SDL para crear juegos y aplicaciones multimedia."},
+      {q:"¿Qué instrucción suele inicializar los módulos de Pygame?",a:["pygame.start()","pygame.init()","pygame.open()","pygame.run()"],c:1,e:"pygame.init() inicializa los módulos de Pygame que estén disponibles."},
+      {q:"¿Qué función crea una ventana de juego?",a:["pygame.display.set_mode()","pygame.window.create()","pygame.screen.open()","pygame.display.start()"],c:0,e:"pygame.display.set_mode((ancho, alto)) crea la superficie de visualización."},
+      {q:"¿Qué tipo de objeto representa una imagen cargada en Pygame?",a:["SpriteText","Surface","Window","PixelMap"],c:1,e:"Las imágenes y muchas otras áreas de dibujo se representan mediante objetos Surface."},
+      {q:"¿Qué módulo permite acceder a los eventos del teclado y ratón?",a:["pygame.event","pygame.sound","pygame.font","pygame.math"],c:0,e:"pygame.event gestiona la cola de eventos, incluidos teclado, ratón y ventana."},
+      {q:"¿Cómo se obtiene la cola de eventos en cada iteración?",a:["pygame.event.get()","pygame.event.read_all()","pygame.input()","pygame.events.update()"],c:0,e:"pygame.event.get() devuelve los eventos pendientes y los retira de la cola."},
+      {q:"¿Qué evento indica que el usuario ha cerrado la ventana?",a:["pygame.QUIT","pygame.CLOSE","pygame.EXIT","pygame.WINDOW_END"],c:0,e:"El evento pygame.QUIT suele utilizarse para terminar el bucle principal."},
+      {q:"¿Qué método dibuja un rectángulo en una Surface?",a:["pygame.draw.rect()","pygame.rect.draw()","Surface.rectangle()","pygame.paint.box()"],c:0,e:"pygame.draw.rect(superficie, color, rect) dibuja un rectángulo."},
+      {q:"¿En qué orden se expresan habitualmente las dimensiones de una ventana?",a:["(alto, ancho)","(ancho, alto)","(x, y, z)","(profundidad, alto)"],c:1,e:"set_mode recibe una tupla (ancho, alto), expresada en píxeles."},
+      {q:"¿Qué método actualiza la pantalla mostrando lo dibujado?",a:["pygame.display.flip()","pygame.display.show()","pygame.screen.refresh()","pygame.update.window()"],c:0,e:"flip() actualiza toda la pantalla; también existe display.update() para actualizaciones parciales."},
+      {q:"¿Qué módulo se utiliza para reproducir música y efectos de sonido?",a:["pygame.mixer","pygame.audiofile","pygame.music","pygame.soundfx"],c:0,e:"pygame.mixer proporciona reproducción de música y sonidos."},
+      {q:"¿Qué clase permite controlar el tiempo y los FPS?",a:["pygame.Timer","pygame.Clock","pygame.time.Clock","pygame.FPS"],c:2,e:"pygame.time.Clock permite limitar la frecuencia de fotogramas y medir el tiempo."},
+      {q:"¿Qué llamada limita el bucle a 60 fotogramas por segundo?",a:["clock.tick(60)","clock.fps(60)","pygame.limit(60)","clock.wait(60)"],c:0,e:"clock.tick(60) espera lo necesario para no superar aproximadamente 60 FPS."},
+      {q:"¿Qué módulo permite mostrar texto?",a:["pygame.font","pygame.text","pygame.label","pygame.typography"],c:0,e:"pygame.font permite crear fuentes y renderizar texto en superficies."},
+      {q:"¿Qué método convierte un texto en una Surface?",a:["font.render()","font.write()","font.draw_text()","pygame.text()"],c:0,e:"font.render(texto, antialias, color) devuelve una Surface con el texto."},
+      {q:"¿Cómo se representa habitualmente el color rojo en Pygame?",a:["(255, 0, 0)","(0, 255, 0)","(0, 0, 255)","(255, 255, 255)"],c:0,e:"Los colores suelen expresarse como tuplas RGB: rojo puro es (255, 0, 0)."},
+      {q:"¿Qué método dibuja una imagen en otra Surface?",a:["blit()","paste()","draw_image()","stamp()"],c:0,e:"surface.blit(imagen, posición) copia una superficie sobre otra."},
+      {q:"¿Qué representa una tupla (x, y) al colocar un objeto?",a:["Su posición","Su volumen","Su velocidad de sonido","Su color"],c:0,e:"En coordenadas de pantalla, x suele aumentar hacia la derecha e y hacia abajo."},
+      {q:"¿Qué constante identifica una tecla de flecha izquierda?",a:["pygame.K_LEFT","pygame.LEFT_ARROW","pygame.KEY_LEFT","pygame.ARROW_L"],c:0,e:"Las teclas se identifican con constantes como pygame.K_LEFT."},
+      {q:"¿Qué método comprueba si una tecla está mantenida pulsada?",a:["pygame.key.get_pressed()","pygame.key.is_down()","pygame.event.key_hold()","pygame.keyboard.read()"],c:0,e:"get_pressed() devuelve el estado actual de las teclas."},
+      {q:"¿Qué método limpia una pantalla antes de dibujar el siguiente fotograma?",a:["screen.fill(color)","screen.clear_all()","pygame.erase()","screen.reset()"],c:0,e:"fill() rellena una Surface con un color; suele usarse para borrar el fotograma anterior."},
+      {q:"¿Qué es un sprite en el desarrollo de juegos?",a:["Un objeto gráfico o entidad del juego","Un archivo de audio","Un tipo de bucle","Una resolución de pantalla"],c:0,e:"Un sprite suele representar un personaje, enemigo, proyectil u otro elemento visual."},
+      {q:"¿Qué módulo facilita agrupar y gestionar sprites?",a:["pygame.sprite","pygame.group","pygame.entity","pygame.objects"],c:0,e:"pygame.sprite incluye Sprite y varios tipos de grupos."},
+      {q:"¿Qué método suele cerrar los módulos de Pygame al terminar?",a:["pygame.quit()","pygame.stop()","pygame.close()","pygame.exit_all()"],c:0,e:"pygame.quit() desinicializa los módulos de Pygame."},
+      {q:"¿Qué estructura mantiene el juego funcionando hasta que se decide salir?",a:["Un bucle principal","Una clase abstracta obligatoria","Un archivo JSON","Una lista de colores"],c:0,e:"El bucle principal procesa eventos, actualiza el estado y dibuja cada fotograma."}
+    ],
+    medium: [
+      {q:"¿Qué diferencia principal hay entre KEYDOWN y get_pressed()?",a:["KEYDOWN detecta una pulsación como evento; get_pressed() consulta estados actuales","Son idénticos","KEYDOWN solo funciona con el ratón","get_pressed() devuelve texto"],c:0,e:"KEYDOWN ocurre al producirse la pulsación; get_pressed() permite saber qué teclas siguen mantenidas."},
+      {q:"¿Qué devuelve pygame.Rect.colliderect(otro)?",a:["La distancia entre rectángulos","True si los rectángulos se solapan","Una nueva Surface","El área de intersección"],c:1,e:"colliderect() comprueba si dos rectángulos tienen una intersección con área."},
+      {q:"¿Para qué sirve pygame.sprite.Group.update()?",a:["Actualiza la pantalla","Llama a update() en los sprites del grupo","Elimina todos los sprites","Detecta el cierre de ventana"],c:1,e:"El grupo llama al método update() de cada sprite que contiene."},
+      {q:"¿Qué método dibuja todos los sprites de un grupo sobre una superficie?",a:["group.draw(superficie)","group.blit_all()","pygame.sprite.render(group)","group.show()"],c:0,e:"Group.draw() dibuja la imagen de cada sprite usando su atributo rect."},
+      {q:"¿Qué atributo suele contener la imagen de un Sprite?",a:["image","texture_path","bitmap","surface_id"],c:0,e:"La implementación habitual de Sprite utiliza image y rect."},
+      {q:"¿Qué atributo suele definir el área y posición de un Sprite?",a:["rect","bounds_only","area","position_box"],c:0,e:"rect es un pygame.Rect usado para posicionar y, a menudo, detectar colisiones."},
+      {q:"¿Por qué conviene usar delta time (dt) para mover objetos?",a:["Para que la velocidad dependa menos de los FPS","Para aumentar siempre los FPS","Para evitar usar coordenadas","Para dibujar sin pantalla"],c:0,e:"Multiplicar velocidad por tiempo transcurrido ayuda a mantener movimiento consistente entre equipos."},
+      {q:"Si velocidad = 120 píxeles/segundo y dt = 0,5 segundos, ¿cuánto se desplaza?",a:["60 píxeles","120 píxeles","240 píxeles","0,5 píxeles"],c:0,e:"desplazamiento = velocidad × dt = 120 × 0,5 = 60 píxeles."},
+      {q:"¿Qué función carga una imagen desde un archivo?",a:["pygame.image.load()","pygame.load.image()","pygame.surface.open()","pygame.asset.read()"],c:0,e:"pygame.image.load(ruta) carga una imagen y devuelve una Surface."},
+      {q:"¿Para qué se usa convert_alpha() tras cargar una imagen?",a:["Para adaptar el formato y conservar la transparencia por píxel","Para aumentar su tamaño","Para convertirla en sonido","Para eliminar el canal alfa"],c:0,e:"convert_alpha() optimiza la Surface para el formato de pantalla manteniendo el canal alfa."},
+      {q:"¿Qué función escala una imagen a nuevas dimensiones?",a:["pygame.transform.scale()","pygame.image.resize()","pygame.display.zoom()","pygame.draw.scale()"],c:0,e:"pygame.transform.scale(surface, tamaño) devuelve una Surface escalada."},
+      {q:"¿Qué diferencia hay entre scale() y smoothscale()?",a:["smoothscale aplica un escalado con filtrado más suave","scale solo funciona con texto","smoothscale rota la imagen","No existe diferencia funcional"],c:0,e:"smoothscale utiliza un algoritmo de filtrado para reducir el aspecto pixelado en ciertos escalados."},
+      {q:"¿Cómo se obtiene el tamaño de una Surface?",a:["surface.get_size()","surface.size()","pygame.image.dimensions()","surface.measure()"],c:0,e:"get_size() devuelve una tupla (ancho, alto)."},
+      {q:"¿Qué evento se produce al soltar una tecla?",a:["pygame.KEYUP","pygame.KEYRELEASE","pygame.KEYOFF","pygame.KEYSTOP"],c:0,e:"KEYUP indica que una tecla ha sido liberada."},
+      {q:"¿Qué hace pygame.mouse.get_pos()?",a:["Devuelve la posición actual del puntero","Devuelve el botón pulsado","Mueve el ratón al centro","Cambia el cursor"],c:0,e:"Devuelve las coordenadas actuales del ratón respecto a la ventana."},
+      {q:"¿Qué utilidad tiene pygame.mixer.Sound?",a:["Cargar y reproducir efectos de sonido cortos","Crear fuentes tipográficas","Detectar colisiones","Generar superficies"],c:0,e:"Sound representa un efecto de sonido que puede reproducirse mediante mixer."},
+      {q:"¿Qué método reproduce un efecto de sonido?",a:["sound.play()","sound.start_audio()","pygame.play(sound)","mixer.emit()"],c:0,e:"El método play() inicia la reproducción de un objeto Sound."},
+      {q:"¿Qué método carga y reproduce música de fondo?",a:["pygame.mixer.music.load() y play()","pygame.sound.background()","pygame.music.open()","pygame.mixer.Sound.loop_music()"],c:0,e:"El submódulo mixer.music está pensado para reproducir música en streaming desde archivos."},
+      {q:"¿Qué significa el argumento loops=-1 en music.play(-1)?",a:["Repetir indefinidamente","Reproducir una vez","Silenciar la música","Repetir dos veces"],c:0,e:"Un valor -1 hace que la música se repita indefinidamente."},
+      {q:"¿Qué módulo permite trabajar con joysticks y mandos?",a:["pygame.joystick","pygame.controller","pygame.gamepad","pygame.pad"],c:0,e:"pygame.joystick permite detectar dispositivos y leer ejes y botones."},
+      {q:"¿Qué consigue separar la lógica del dibujo en funciones distintas?",a:["Mejor organización y mantenimiento del código","Que no hagan falta eventos","Que el juego sea necesariamente 3D","Eliminar el bucle principal"],c:0,e:"Separar actualización y renderizado facilita probar, depurar y ampliar el juego."},
+      {q:"¿Qué hace pygame.display.set_caption()?",a:["Establece el título de la ventana","Añade texto dentro del juego","Cambia el nombre del archivo","Muestra los FPS"],c:0,e:"set_caption() establece el título que aparece en la barra de la ventana."},
+      {q:"¿Qué herramienta permite dibujar un círculo?",a:["pygame.draw.circle()","pygame.circle()","pygame.surface.circle()","pygame.draw.ellipse_only()"],c:0,e:"pygame.draw.circle(superficie, color, centro, radio) dibuja un círculo."},
+      {q:"¿Qué ventaja tiene usar grupos diferentes para enemigos y proyectiles?",a:["Permite actualizar, dibujar y comprobar colisiones por categorías","Aumenta automáticamente la resolución","Evita crear sprites","Convierte sprites en imágenes vectoriales"],c:0,e:"Los grupos permiten operar sobre conjuntos de entidades con un propósito común."},
+      {q:"¿Qué devuelve pygame.sprite.spritecollide(sprite, grupo, dokill)?",a:["Los sprites del grupo que colisionan con el sprite","El número de FPS","Una lista de teclas","Una imagen combinada"],c:0,e:"La función devuelve una lista de sprites colisionados; dokill indica si deben eliminarse del grupo."}
+    ],
+    hard: [
+      {q:"¿Qué problema puede aparecer al actualizar la posición con una velocidad fija por fotograma?",a:["La velocidad del juego depende de los FPS","Los sprites pierden su canal alfa","La cola de eventos se vacía","El audio se vuelve mono"],c:0,e:"Con movimiento por fotograma, equipos con distintas tasas de FPS producen velocidades distintas."},
+      {q:"¿Cuál es una forma robusta de calcular dt con pygame.time.Clock?",a:["dt = clock.tick(60) / 1000.0","dt = clock.get_fps() * 1000","dt = pygame.time.wait()","dt = clock.tick() * 60"],c:0,e:"tick() devuelve milisegundos desde la llamada anterior; dividir por 1000 lo convierte a segundos."},
+      {q:"¿Qué es el problema del tunneling en colisiones?",a:["Un objeto rápido atraviesa otro entre dos comprobaciones discretas","Un sprite desaparece al cambiar de grupo","La música se reproduce dos veces","La ventana pierde el foco"],c:0,e:"Si el objeto avanza demasiado entre fotogramas, puede saltarse una colisión; se requieren técnicas continuas o subpasos."},
+      {q:"¿Qué técnica ayuda a evitar tunneling en objetos muy rápidos?",a:["Detección de colisión continua o substeps","Reducir el tamaño de la ventana","Usar más colores","Llamar a display.flip() dos veces"],c:0,e:"La detección continua calcula el recorrido entre posiciones o subdivide el paso temporal."},
+      {q:"¿Qué ventaja ofrece un bucle de tiempo fijo para la simulación?",a:["Actualizaciones físicas más estables y reproducibles","Dibujo siempre a 1 FPS","Elimina la necesidad de eventos","Hace innecesario dt"],c:0,e:"Un timestep fijo mejora la estabilidad de la simulación; el renderizado puede ejecutarse a otra frecuencia."},
+      {q:"En un bucle con acumulador, ¿qué representa accumulator?",a:["El tiempo pendiente de procesar en pasos fijos","La cantidad de sprites","El número de sonidos cargados","La memoria de vídeo libre"],c:0,e:"Se acumula dt y se ejecutan actualizaciones fijas mientras haya tiempo suficiente."},
+      {q:"¿Qué es el renderizado interpolado en un bucle fijo?",a:["Mezclar estados anterior y actual para dibujar entre pasos de simulación","Dibujar cada sprite dos veces","Escalar la ventana automáticamente","Interpolar el volumen del audio"],c:0,e:"La interpolación suaviza la representación visual cuando el renderizado ocurre entre dos ticks de simulación."},
+      {q:"¿Qué riesgo tiene permitir un dt enorme tras una pausa o pérdida de foco?",a:["Saltos bruscos y simulación inestable","Que pygame.init() se ejecute dos veces","Que los colores RGB cambien de orden","Que el teclado deje de existir"],c:0,e:"Conviene limitar dt o gestionar explícitamente la pausa para evitar grandes saltos de estado."},
+      {q:"¿Qué patrón es útil para desacoplar entrada, simulación y renderizado?",a:["Separar responsabilidades en fases o componentes","Introducir toda la lógica en un único callback","Usar variables globales para todo","Dibujar dentro de cada evento"],c:0,e:"La separación por fases y componentes mejora la claridad y permite probar cada parte."},
+      {q:"¿Qué diferencia hay entre pygame.sprite.Group y GroupSingle?",a:["GroupSingle mantiene como máximo un sprite","GroupSingle solo admite imágenes PNG","Group dibuja un único sprite","No hay diferencias"],c:0,e:"GroupSingle está diseñado para contener un único sprite a la vez."},
+      {q:"¿Qué permite pygame.sprite.groupcollide(g1, g2, dokill1, dokill2)?",a:["Detectar colisiones entre dos grupos y opcionalmente eliminar sprites","Ordenar grupos por velocidad","Fusionar dos superficies","Medir la distancia entre centros"],c:0,e:"Devuelve un diccionario con las colisiones entre sprites de ambos grupos."},
+      {q:"¿Qué consideración es importante al usar pygame.mask para colisiones?",a:["Las máscaras deben corresponder a las imágenes y sus posiciones","Solo funcionan con rectángulos axis-aligned","No admiten transparencia","Requieren imágenes vectoriales"],c:0,e:"Las máscaras basadas en píxeles permiten colisiones más precisas; hay que mantenerlas sincronizadas con la imagen."},
+      {q:"¿Qué devuelve pygame.mask.from_surface(surface) por defecto?",a:["Una máscara basada en la opacidad de los píxeles","Un Rect del tamaño de la imagen","Una copia RGB","Una lista de colores"],c:0,e:"La máscara se crea a partir de los píxeles considerados opacos según el umbral configurado."},
+      {q:"¿Por qué conviene precargar y convertir imágenes al iniciar el juego?",a:["Evita trabajo de carga y conversión repetido durante la partida","Aumenta el tamaño de cada fotograma","Garantiza colisiones perfectas","Elimina el uso de memoria"],c:0,e:"Cargar recursos una vez reduce pausas y trabajo innecesario durante el bucle."},
+      {q:"¿Qué práctica suele mejorar el rendimiento al dibujar muchos elementos estáticos?",a:["Usar superficies pre-renderizadas o caché cuando proceda","Crear una Surface nueva para cada píxel","Recargar fuentes en cada fotograma","Llamar a init() en cada actualización"],c:0,e:"Pre-renderizar capas estáticas puede evitar repetir operaciones costosas en cada fotograma."},
+      {q:"¿Qué limitación tiene display.update(rects) frente a display.flip()?",a:["Actualiza regiones concretas y requiere gestionar correctamente las áreas modificadas","No puede actualizar una ventana","Solo funciona con audio","Siempre actualiza más píxeles"],c:0,e:"update() puede ser eficiente con cambios pequeños, pero exige conocer las regiones que deben refrescarse."},
+      {q:"¿Qué significa que una Surface use SRCALPHA?",a:["Que puede almacenar un canal alfa por píxel","Que se dibuja siempre en escala de grises","Que no puede copiarse con blit","Que tiene resolución variable"],c:0,e:"SRCALPHA indica una superficie con transparencia por píxel."},
+      {q:"¿Qué efecto tiene aplicar set_alpha() a una Surface sin SRCALPHA?",a:["Establece una transparencia global para la superficie","Cambia cada píxel individualmente","Elimina el canal rojo","Convierte la imagen en máscara"],c:0,e:"En una superficie sin alfa por píxel, set_alpha() permite definir una opacidad global."},
+      {q:"¿Qué es una máquina de estados finitos aplicada a un juego?",a:["Un modelo con estados definidos y transiciones entre ellos","Un sistema para generar FPS infinitos","Un método de compresión de imágenes","Un tipo de Surface"],c:0,e:"Estados como menú, partida, pausa y game over permiten organizar el flujo del juego."},
+      {q:"¿Qué ventaja aporta una máquina de estados frente a múltiples booleanos dispersos?",a:["Evita combinaciones contradictorias y centraliza transiciones","Reduce automáticamente el tamaño de las imágenes","Hace que no haya bugs","Sustituye el sistema de eventos"],c:0,e:"Los estados explícitos hacen más controlables las transiciones y las reglas válidas."},
+      {q:"¿Qué conviene hacer al recibir WINDOWFOCUSLOST?",a:["Considerar pausar o silenciar el juego según el diseño","Cerrar siempre el proceso","Borrar todos los sprites","Reinicializar Python"],c:0,e:"Gestionar la pérdida de foco evita que el juego continúe inesperadamente mientras el usuario está en otra ventana."},
+      {q:"¿Qué opción describe mejor la gestión de recursos en un juego mediano?",a:["Un gestor o módulo centralizado para cargar y reutilizar recursos","Cargar cada archivo dentro de draw()","Guardar todas las imágenes como variables globales sin organización","Leer el disco en cada colisión"],c:0,e:"Centralizar recursos facilita reutilización, rutas, caché y tratamiento de errores."},
+      {q:"¿Por qué es importante evitar crear objetos temporales innecesarios en cada fotograma?",a:["Puede reducir presión de memoria y trabajo del recolector","Impide que se generen eventos","Obliga a usar GPU","Hace que los Rect no funcionen"],c:0,e:"En bucles intensivos, reducir asignaciones repetidas puede mejorar la estabilidad del rendimiento."},
+      {q:"¿Qué enfoque es más adecuado para depurar caídas de rendimiento?",a:["Medir tiempos por fase y perfilar antes de optimizar","Cambiar todos los algoritmos a la vez","Aumentar los FPS objetivo sin medir","Eliminar el control de tiempo"],c:0,e:"El profiling permite localizar cuellos de botella reales en vez de optimizar a ciegas."},
+      {q:"¿Qué consideración es clave al guardar una partida?",a:["Serializar solo datos necesarios del estado, no objetos gráficos efímeros","Guardar la ventana como objeto Python","Guardar la cola de eventos completa","Guardar cada Surface en cada fotograma"],c:0,e:"Es preferible persistir datos del juego —posición, inventario, nivel— en un formato adecuado y reconstruir objetos al cargar."}
+    ]
+  };
+
+  const labels = {easy:"FÁCIL · NOVATO", medium:"INTERMEDIO · PLAYER", hard:"AVANZADO · MASTER"};
+  let currentLevel = "easy", questions = [], index = 0, score = 0, startedAt = 0, answered = false;
+
+  const $ = id => document.getElementById(id);
+  const screens = ["start-screen","quiz-screen","result-screen"];
+  function show(id){ screens.forEach(s => $(s).classList.toggle("hidden", s !== id)); }
+  function shuffle(arr){ const a = [...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+  function start(level){
+    currentLevel = level; questions = shuffle(questionBank[level]); index = 0; score = 0; startedAt = Date.now();
+    $("level-label").textContent = labels[level]; show("quiz-screen"); renderQuestion();
+  }
+  function renderQuestion(){
+    answered = false;
+    const item = questions[index];
+    $("question-count").textContent = `PREGUNTA ${index+1} / 25`;
+    $("progress-bar").style.width = `${(index/25)*100}%`;
+    $("question-text").textContent = item.q;
+    $("answers").innerHTML = "";
+    $("feedback").textContent = "";
+    $("feedback").className = "feedback";
+    $("next-btn").disabled = true;
+    $("next-btn").textContent = index === 24 ? "VER RESULTADO ★" : "SIGUIENTE ▶";
+    item.a.forEach((answer, i) => {
+      const btn = document.createElement("button");
+      btn.className = "answer-btn";
+      btn.innerHTML = `<span class="answer-letter">${String.fromCharCode(65+i)}</span><span></span>`;
+      btn.lastElementChild.textContent = answer;
+      btn.addEventListener("click", () => choose(i));
+      $("answers").appendChild(btn);
+    });
+    $("score-live").textContent = `PUNTOS: ${score}`;
+  }
+  function choose(choice){
+    if(answered) return;
+    answered = true;
+    const item = questions[index];
+    const buttons = [...$("answers").querySelectorAll("button")];
+    buttons.forEach((b,i) => {
+      b.disabled = true;
+      if(i === item.c) b.classList.add("correct");
+      if(i === choice && choice !== item.c) b.classList.add("incorrect");
+    });
+    if(choice === item.c){ score++; $("feedback").textContent = "¡CORRECTO! +1 PUNTO · " + item.e; $("feedback").classList.add("good"); }
+    else { $("feedback").textContent = "INCORRECTO · " + item.e; $("feedback").classList.add("bad"); }
+    $("score-live").textContent = `PUNTOS: ${score}`;
+    $("next-btn").disabled = false;
+  }
+  function finish(){
+    const elapsed = Math.floor((Date.now()-startedAt)/1000);
+    const wrong = 25-score, pct = Math.round(score/25*100);
+    $("final-score").textContent = score;
+    $("correct-stat").textContent = score;
+    $("wrong-stat").textContent = wrong;
+    $("percent-stat").textContent = pct + "%";
+    $("time-stat").textContent = `${Math.floor(elapsed/60)}:${String(elapsed%60).padStart(2,"0")}`;
+    $("result-title").textContent = pct >= 90 ? "¡RÉCORD LEGENDARIO!" : pct >= 70 ? "¡BUENA PARTIDA!" : pct >= 50 ? "¡VAS POR BUEN CAMINO!" : "¡SIGUE ENTRENANDO!";
+    $("result-message").textContent = pct >= 90 ? "¡Dominas este nivel! Ya puedes afrontar el siguiente desafío." : pct >= 70 ? "Gran trabajo. Repasa los detalles y apunta a la puntuación perfecta." : pct >= 50 ? "Tienes una buena base. La práctica te llevará al siguiente nivel." : "Cada partida cuenta. Revisa las explicaciones y vuelve a intentarlo.";
+    show("result-screen");
+  }
+  document.querySelectorAll(".level-card").forEach(btn => btn.addEventListener("click", () => start(btn.dataset.level)));
+  $("next-btn").addEventListener("click", () => { if(!answered) return; if(index === 24) finish(); else {index++; renderQuestion();} });
+  $("retry-btn").addEventListener("click", () => start(currentLevel));
+  $("home-btn").addEventListener("click", () => show("start-screen"));
+  </script>
+</body>
+</html>
