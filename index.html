@@ -161,6 +161,28 @@
   const screens = ["start-screen","quiz-screen","result-screen"];
   function show(id){ screens.forEach(s => $(s).classList.toggle("hidden", s !== id)); }
   function shuffle(arr){ const a = [...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+  // Reparte las respuestas correctas de forma equilibrada entre A, B, C y D.
+  // Se ejecuta una vez al cargar: en cada nivel habrá 6 o 7 aciertos por posición.
+  Object.values(questionBank).forEach(bank => {
+    const positions = shuffle([
+      0,0,0,0,0,0, 1,1,1,1,1,1,
+      2,2,2,2,2,2, 3,3,3,3,3,3,3
+    ]);
+    bank.forEach((item, i) => {
+      const correctAnswer = item.a[item.c];
+      const distractors = shuffle(item.a.filter((_, j) => j !== item.c));
+      const correctPosition = positions[i];
+      const reordered = [];
+      let distractorIndex = 0;
+      for (let j = 0; j < 4; j++) {
+        reordered.push(j === correctPosition ? correctAnswer : distractors[distractorIndex++]);
+      }
+      item.a = reordered;
+      item.c = correctPosition;
+    });
+  });
+
   function start(level){
     currentLevel = level; questions = shuffle(questionBank[level]); index = 0; score = 0; startedAt = Date.now();
     $("level-label").textContent = labels[level]; show("quiz-screen"); renderQuestion();
